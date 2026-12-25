@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeDrive Offline Vault</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="manifest" href="site.webmanifest" />
+</head>
+<body>
+
+  <!-- SCREEN 1: CONNECT USB -->
+  <section id="screen-connect" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="icon-box">🛡️</div>
+        <span>SafeDrive Offline Vault</span>
+      </div>
+      <p class="auth-subtitle">Zero-internet, USB-backed encrypted storage for your passwords, confidential files, and private notes.</p>
+      <div id="connect-status" class="status-banner">Plug in your USB pen drive to get started.</div>
+      <button id="btn-pick-usb" class="btn full">Select USB Drive (.safedrive)</button>
+      <button id="btn-reconnect-usb" class="btn secondary full hidden" style="margin-top:10px;">Reconnect Saved USB Drive</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: FIRST-TIME SETUP -->
+  <section id="screen-setup" class="auth-wrapper hidden">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="icon-box">✨</div>
+        <span>Setup Your SafeDrive</span>
+      </div>
+      <p class="auth-subtitle">No vault found on this USB drive yet. Create a strong Master Password to encrypt everything inside <code>.safedrive/</code>.</p>
+      <div id="setup-status" class="status-banner hidden"></div>
+      <label for="setup-pw">New Master Password</label>
+      <input type="password" id="setup-pw" placeholder="Minimum 8 characters" />
+      <label for="setup-pw-confirm">Confirm Master Password</label>
+      <input type="password" id="setup-pw-confirm" placeholder="Re-enter Master Password" />
+      <button id="btn-create-vault" class="btn full">Create Encrypted Vault</button>
+      <button id="btn-setup-change-usb" class="btn secondary full" style="margin-top:10px;">Choose Different USB Drive</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: UNLOCK VAULT -->
+  <section id="screen-unlock" class="auth-wrapper hidden">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="icon-box">🔒</div>
+        <span>Unlock SafeDrive</span>
+      </div>
+      <p class="auth-subtitle">Your encrypted vault was detected on the USB drive.</p>
+
+      <!-- Public Owner Note (shown BEFORE unlock) -->
+      <div id="public-note-display" class="public-note-box hidden">
+        <div class="public-note-title">Owner Info (Public Note)</div>
+        <div id="public-note-text" class="public-note-body"></div>
+      </div>
+
+      <div id="unlock-status" class="status-banner hidden"></div>
+
+      <label for="unlock-pw">Master Password</label>
+      <input type="password" id="unlock-pw" placeholder="Enter your Master Password" />
+      <button id="btn-unlock-pw" class="btn full">Unlock with Password</button>
+
+      <div id="bio-unlock-box" class="hidden">
+        <div class="divider-text">— or —</div>
+        <button id="btn-unlock-bio" class="btn secondary full">👆 Unlock with Fingerprint / Biometric</button>
+      </div>
+
+      <button id="btn-unlock-change-usb" class="btn secondary full" style="margin-top:12px;">Change USB Drive</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 4: FULL-SIZE DASHBOARD -->
+  <div id="screen-dashboard" class="app-shell hidden">
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-brand">
+          <span>🛡️ SafeDrive</span>
+        </div>
+        <button class="nav-item active" data-view="passwords">
+          <span>🔑 Passwords</span>
+          <span class="nav-count" id="count-passwords">0</span>
+        </button>
+        <button class="nav-item" data-view="files">
+          <span>📁 Protected Files</span>
+          <span class="nav-count" id="count-files">0</span>
+        </button>
+        <button class="nav-item" data-view="notes">
+          <span>📝 Private Notes</span>
+          <span class="nav-count" id="count-notes">0</span>
+        </button>
+        <button class="nav-item" data-view="security">
+          <span>⚙️ Security &amp; Fingerprints</span>
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="usb-pill">● USB Connected (Offline)</div>
+        <button id="btn-lock" class="btn secondary sm full">🔒 Lock Vault</button>
+        <button id="btn-disconnect" class="btn danger sm full">Disconnect USB</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- Top Stats -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-val" id="stat-passwords">0</div>
+          <div class="stat-label">Saved Websites &amp; Logins</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="stat-files">0</div>
+          <div class="stat-label">Encrypted Files on USB</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="stat-notes">0</div>
+          <div class="stat-label">Secure Private Notes</div>
+        </div>
+      </div>
+
+      <!-- TAB: PASSWORDS -->
+      <section id="view-passwords">
+        <div class="topbar">
+          <div>
+            <h1 class="page-title">Passwords &amp; Websites</h1>
+            <p class="page-subtitle">All logins are encrypted locally on your USB drive inside <code>.safedrive/</code>. Zero data is sent to any server.</p>
+          </div>
+          <input type="search" id="search-passwords" placeholder="Search site, username, or details..." style="width:270px; margin:0;" />
+        </div>
+
+        <div class="panel">
+          <div class="panel-title" id="pw-form-title">Add New Website Login</div>
+          <div class="form-grid">
+            <div>
+              <label>Website Domain</label>
+              <input type="text" id="pw-site" placeholder="e.g., github.com" />
+            </div>
+            <div>
+              <label>Username / Email</label>
+              <input type="text" id="pw-user" placeholder="you@example.com" />
+            </div>
+            <div>
+              <label>Password</label>
+              <div class="row-inline">
+                <input type="password" id="pw-pass" placeholder="Password" />
+                <button id="btn-gen-pw" class="btn secondary sm" title="Generate Strong Password">Gen</button>
+              </div>
+            </div>
+          </div>
+          <label>Details / Notes (optional)</label>
+          <textarea id="pw-details" rows="2" placeholder="e.g., Work account, 2FA backup location, PIN, or security hint..."></textarea>
+          <div class="row-inline">
+            <button id="btn-save-pw" class="btn sm">Save to USB Vault</button>
+            <button id="btn-cancel-edit-pw" class="btn secondary sm hidden">Cancel Edit</button>
+          </div>
+        </div>
+
+        <div id="passwords-grid" class="items-grid"></div>
+      </section>
+
+      <!-- TAB: FILES -->
+      <section id="view-files" class="hidden">
+        <div class="topbar">
+          <div>
+            <h1 class="page-title">Protected Files</h1>
+            <p class="page-subtitle">Files are encrypted locally and stored inside <code>.safedrive/files/</code> with anonymized UUID names.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Encrypt &amp; Upload File to USB</div>
+          <div class="row-inline">
+            <input type="file" id="file-input" style="margin:0;" />
+            <button id="btn-upload-file" class="btn sm" style="white-space:nowrap;">Encrypt &amp; Store</button>
+          </div>
+        </div>
+
+        <div id="files-grid" class="items-grid"></div>
+      </section>
+
+      <!-- TAB: NOTES -->
+      <section id="view-notes" class="hidden">
+        <div class="topbar">
+          <div>
+            <h1 class="page-title">Private Notes</h1>
+            <p class="page-subtitle">Store recovery codes, Wi-Fi keys, or confidential text securely (encrypted).</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Add Secure Note</div>
+          <label>Title</label>
+          <input type="text" id="note-title" placeholder="e.g., Bank Recovery Codes" />
+          <label>Content</label>
+          <textarea id="note-body" rows="3" placeholder="Write private text here..."></textarea>
+          <button id="btn-save-note" class="btn sm">Save Encrypted Note</button>
+        </div>
+
+        <div id="notes-grid" class="items-grid"></div>
+      </section>
+
+      <!-- TAB: SECURITY, MULTIPLE FINGERPRINTS & PUBLIC NOTE -->
+      <section id="view-security" class="hidden">
+        <div class="topbar">
+          <div>
+            <h1 class="page-title">Security, Fingerprints &amp; Public Note</h1>
+            <p class="page-subtitle">Manage multiple fingerprints for quick unlock and set a public owner note for anyone who finds your pen drive.</p>
+          </div>
+        </div>
+
+        <!-- Public Owner Note (Unencrypted in manifest.json) -->
+        <div class="panel">
+          <div class="panel-title">🏷️ Public Owner Note (Visible Before Unlock)</div>
+          <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">
+            This note is stored <strong>unencrypted</strong> inside <code>.safedrive/manifest.json</code> so anyone who finds your lost pen drive can see it on the unlock screen <strong>before</strong> entering a password or fingerprint. Do not put secrets here.
+          </p>
+          <label for="public-note-input">Public Message (Name, Phone, Email, or Return Instructions)</label>
+          <textarea id="public-note-input" rows="3" placeholder="e.g., If found, please contact Brijesh Kumar at +91-XXXXXXXXXX or email@..."></textarea>
+          <button id="btn-save-public-note" class="btn sm">Save Public Note</button>
+        </div>
+
+        <!-- Multiple Fingerprints -->
+        <div class="panel">
+          <div class="panel-title">👆 Registered Fingerprints (Multiple Supported)</div>
+          <p style="font-size:13px; color:var(--text-secondary); margin-bottom:14px;">
+            Register multiple fingerprints (e.g., Right Thumb, Left Index, or a backup finger) on this laptop via WebAuthn. Any registered fingerprint can unlock the vault on this device.
+          </p>
+          <div id="bio-status" class="status-banner">Checking biometric hardware support...</div>
+          <div id="bio-list" style="margin-bottom:14px;"></div>
+          <div class="row-inline" style="margin-bottom:10px;">
+            <input type="text" id="bio-label-input" placeholder="Label (e.g., Right Thumb)" style="max-width:260px;" />
+            <button id="btn-add-bio" class="btn sm">+ Add Fingerprint</button>
+            <button id="btn-clear-bio" class="btn danger sm hidden">Remove All</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">🔐 Encryption Details</div>
+          <p style="font-size:13px; color:var(--text-secondary); margin-bottom:6px;">• Cipher: <strong>AES-256-GCM</strong> (authenticated encryption with random 96-bit IV per write)</p>
+          <p style="font-size:13px; color:var(--text-secondary); margin-bottom:6px;">• Key Derivation: <strong>PBKDF2-SHA256</strong> (310,000 iterations)</p>
+          <p style="font-size:13px; color:var(--text-secondary);">• Network Access: <strong>Disabled</strong> (CSP <code>connect-src 'none'</code>)</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
