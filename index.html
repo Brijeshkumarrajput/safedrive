@@ -20,6 +20,23 @@
       <div id="connect-status" class="status-banner">Plug in your USB pen drive to get started.</div>
       <button id="btn-pick-usb" class="btn full">Select USB Drive (.safedrive)</button>
       <button id="btn-reconnect-usb" class="btn secondary full hidden" style="margin-top:10px;">Reconnect Saved USB Drive</button>
+
+      <div style="margin-top:22px; padding-top:18px; border-top:1px solid var(--border); text-align:left;">
+        <div style="font-weight:700; font-size:13.5px; margin-bottom:6px;">Need Floating Icon on Websites?</div>
+        <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:10px;">
+          Web apps cannot show floating icons on other tabs. Download the Chrome Extension for auto-popup logins and Google Sign-In unlock:
+        </p>
+        <a href="./safedrive-extension-v3.5.1.zip" download="safedrive-extension-v3.5.1.zip" class="btn secondary full" style="text-decoration:none; margin-bottom:10px;">
+          ⬇️ Download Chrome Extension (v3.5.1 .zip)
+        </a>
+        <ol style="font-size:12px; color:var(--text-secondary); padding-left:18px; line-height:1.6;">
+          <li>Extract <code>safedrive-extension-v3.5.1.zip</code>.</li>
+          <li>Open Chrome and go to <code>chrome://extensions</code>.</li>
+          <li>Turn ON <strong>Developer mode</strong> (top-right).</li>
+          <li>Click <strong>Load unpacked</strong> and select the extracted folder.</li>
+          <li>Pin SafeDrive to your Chrome toolbar.</li>
+        </ol>
+      </div>
     </div>
   </section>
 
@@ -96,6 +113,7 @@
       </div>
 
       <div class="sidebar-footer">
+        <a href="./safedrive-extension-v3.5.1.zip" download="safedrive-extension-v3.5.1.zip" class="btn secondary sm full" style="text-decoration:none;">⬇️ Extension (.zip)</a>
         <div class="usb-pill">● USB Connected (Offline)</div>
         <button id="btn-lock" class="btn secondary sm full">🔒 Lock Vault</button>
         <button id="btn-disconnect" class="btn danger sm full">Disconnect USB</button>
